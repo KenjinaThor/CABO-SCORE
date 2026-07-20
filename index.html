@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CABO – Punktezähler</title>
+<meta name="theme-color" content="#0B2827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CABO">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lagoon:#0B2827;
+    --surface:#103634;
+    --surface-2:#155047;
+    --line:#1E5B52;
+    --cream:#F5EFDF;
+    --muted:#9CBFB4;
+    --mango:#FFB84D;
+    --coral:#FF6B5E;
+    --mint:#35D0A0;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    min-height:100%;
+    font-family:"Sora",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(53,208,160,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(255,184,77,.08), transparent 60%),
+      var(--lagoon);
+    color:var(--cream);
+    padding:max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:860px;margin:0 auto}
+
+  /* ---------- Kopf ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .logo{display:flex;align-items:baseline;gap:10px}
+  .logo h1{
+    font-family:"Shrikhand",cursive;font-weight:400;font-size:clamp(30px,6vw,44px);
+    color:var(--mango);letter-spacing:1px;line-height:1;
+    text-shadow:0 3px 0 rgba(0,0,0,.35);
+  }
+  .logo span{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .icon-btn{
+    background:var(--surface);border:1px solid var(--line);color:var(--cream);
+    width:44px;height:44px;border-radius:14px;font-size:20px;cursor:pointer;
+    display:grid;place-items:center;transition:transform .1s ease, background .2s;
+  }
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+  /* ---------- Karten / Flächen ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .panel + .panel{margin-top:16px}
+  h2{font-size:15px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:14px}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:inherit;font-weight:800;font-size:16px;border:none;cursor:pointer;
+    border-radius:16px;padding:16px 22px;transition:transform .1s ease, filter .2s;
+    width:100%;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--mango);color:#3B2604;box-shadow:0 6px 0 #B97D22}
+  .btn-primary:active{box-shadow:0 2px 0 #B97D22;transform:translateY(3px)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1.5px dashed var(--line)}
+  .btn-danger{background:transparent;color:var(--coral);border:1.5px solid rgba(255,107,94,.4)}
+  .btn-mint{background:var(--mint);color:#04241A;box-shadow:0 6px 0 #1E8A69}
+  .btn-mint:active{box-shadow:0 2px 0 #1E8A69;transform:translateY(3px)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;transform:none!important}
+  .btn-row{display:flex;gap:10px;margin-top:14px}
+  .btn-row .btn{flex:1}
+
+  /* ---------- Setup ---------- */
+  .player-input{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+  .player-input .num{
+    width:38px;height:38px;flex:none;border-radius:12px;background:var(--surface-2);
+    display:grid;place-items:center;font-weight:800;color:var(--mango);font-size:15px;
+  }
+  input[type=text],input[type=number]{
+    width:100%;background:var(--lagoon);border:1.5px solid var(--line);border-radius:14px;
+    color:var(--cream);font-family:inherit;font-size:17px;font-weight:600;padding:13px 16px;
+  }
+  input::placeholder{color:#5E837A}
+  .remove-p{flex:none;width:38px;height:38px;border-radius:12px;border:none;background:transparent;color:var(--coral);font-size:22px;cursor:pointer}
+
+  .setting{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .setting:last-child{border-bottom:none}
+  .setting .label{font-size:15px;font-weight:600}
+  .setting .hint{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .switch{position:relative;flex:none;width:56px;height:32px}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;background:var(--lagoon);border:1.5px solid var(--line);border-radius:999px;transition:.2s}
+  .switch .thumb{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:.2s}
+  .switch input:checked ~ .track{background:var(--mint);border-color:var(--mint)}
+  .switch input:checked ~ .thumb{left:28px;background:#04241A}
+
+  /* ---------- Scoreboard ---------- */
+  .round-badge{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+  .score-card{
+    position:relative;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:18px;padding:16px 18px;overflow:hidden;
+  }
+  .score-card.leader{border-color:var(--mango)}
+  .score-card.leader::after{
+    content:"★ Führt";position:absolute;top:12px;right:14px;font-size:11px;font-weight:800;
+    color:#3B2604;background:var(--mango);padding:4px 9px;border-radius:999px;letter-spacing:.05em;
+  }
+  .score-card .name{font-size:16px;font-weight:700;margin-bottom:6px;word-break:break-word;padding-right:60px}
+  .score-card .total{font-size:42px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .score-card .sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .score-card .danger{color:var(--coral)}
+  .bar{height:6px;border-radius:99px;background:var(--lagoon);margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--mango) 70%,var(--coral));transition:width .5s ease}
+
+  /* ---------- Verlauf ---------- */
+  details.history{margin-top:16px}
+  details.history summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);list-style:none;padding:10px 0}
+  details.history summary::before{content:"▸ ";color:var(--mint)}
+  details[open].history summary::before{content:"▾ "}
+  .hist-round{background:var(--lagoon);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+  .hist-round .head{font-weight:800;color:var(--mango);margin-bottom:6px;font-size:13px}
+  .hist-round .row{display:flex;justify-content:space-between;padding:2px 0;color:var(--cream)}
+  .hist-round .row .pts{font-variant-numeric:tabular-nums;font-weight:700}
+  .hist-round .tag{color:var(--mint);font-weight:700}
+
+  /* ---------- Bottom-Sheet (Rundeneingabe) ---------- */
+  .sheet-wrap{position:fixed;inset:0;z-index:50;display:none}
+  .sheet-wrap.open{display:block}
+  .backdrop{position:absolute;inset:0;background:rgba(4,16,15,.7);backdrop-filter:blur(3px)}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;
+    background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--line);
+    padding:20px 20px calc(24px + env(safe-area-inset-bottom));
+    animation:slideUp .28s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  @media (min-width:760px){
+    .sheet{max-width:640px;margin:0 auto;bottom:5vh;border-radius:26px;border:1px solid var(--line)}
+  }
+  .sheet .grip{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 16px}
+  .entry-row{background:var(--lagoon);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .entry-row .top{display:flex;align-items:center;gap:10px}
+  .entry-row .pname{flex:1;font-weight:700;font-size:15px;word-break:break-word}
+  .entry-row input[type=number]{width:86px;text-align:center;padding:10px 8px;font-size:18px;font-weight:800}
+  .chips{display:flex;gap:8px;margin-top:10px}
+  .chip{
+    border:1.5px solid var(--line);background:transparent;color:var(--muted);
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:.05em;
+    padding:8px 14px;border-radius:999px;cursor:pointer;transition:.15s;
+  }
+  .chip.cabo.on{background:var(--mango);border-color:var(--mango);color:#3B2604}
+  .chip.kami.on{background:var(--coral);border-color:var(--coral);color:#3D0B07}
+  .preview{margin-top:8px;font-size:13px;font-weight:700;color:var(--mint);min-height:18px}
+  .preview .warn{color:var(--coral)}
+  .sheet h3{font-family:"Shrikhand",cursive;font-weight:400;color:var(--mango);font-size:24px;margin-bottom:4px}
+  .sheet .sheet-hint{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+
+  /* ---------- Regeln ---------- */
+  .rules{line-height:1.65;font-size:15px}
+  .rules h4{color:var(--mango);font-size:15px;margin:18px 0 6px;font-weight:800}
+  .rules p{margin-bottom:8px}
+  .rules b{color:var(--mint)}
+  .rules .card-list{background:var(--lagoon);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0}
+  .rules .card-list div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+  .rules .card-list .v{color:var(--mango);font-weight:700}
+
+  /* ---------- Sieg-Overlay ---------- */
+  .winner-overlay{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(4,16,15,.85);backdrop-filter:blur(4px);padding:20px}
+  .winner-overlay.open{display:grid}
+  .winner-card{background:var(--surface);border:1px solid var(--mango);border-radius:26px;padding:36px 28px;text-align:center;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .winner-card .trophy{font-size:56px}
+  .winner-card h3{font-family:"Shrikhand",cursive;font-weight:400;color:var(--mango);font-size:32px;margin:10px 0 4px}
+  .winner-card p{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:59;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+
+  .hidden{display:none!important}
+  footer{text-align:center;color:#517A70;font-size:12px;margin-top:28px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <h1>CABO</h1>
+      <span>Punktezähler</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" id="btnRules" aria-label="Spielregeln anzeigen" title="Spielregeln">📖</button>
+      <button class="icon-btn hidden" id="btnReset" aria-label="Neues Spiel starten" title="Neues Spiel">↺</button>
+    </div>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="viewSetup">
+    <div class="panel">
+      <h2>Spieler (2–8)</h2>
+      <div id="playerList"></div>
+      <button class="btn btn-ghost" id="btnAddPlayer">+ Spieler hinzufügen</button>
+    </div>
+
+    <div class="panel">
+      <h2>Regeln &amp; Optionen</h2>
+      <div class="setting">
+        <div>
+          <div class="label">Kamikaze-Regel</div>
+          <div class="hint">Wer genau 2× 12 und 2× 13 hält, bekommt 0 Punkte – alle anderen +50.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="optKamikaze" checked><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="setting">
+        <div>
+          <div class="label">Rettung bei genau 100</div>
+          <div class="hint">Landet jemand auf exakt 100 Punkten, wird sein Stand auf 50 zurückgesetzt.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="optReset100" checked><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="setting">
+        <div>
+          <div class="label">Punktelimit</div>
+          <div class="hint">Überschreitet jemand dieses Limit, endet das Spiel. Standard: 100.</div>
+        </div>
+        <input type="number" id="optTarget" value="100" min="30" max="500" step="10" style="width:92px;text-align:center;font-weight:800">
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" id="btnStart">Spiel starten 🎴</button>
+    </div>
+  </section>
+
+  <!-- ============ SPIEL ============ -->
+  <section id="viewGame" class="hidden">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin-bottom:0">Punktestand</h2>
+        <span class="round-badge" id="roundBadge">Runde 1</span>
+      </div>
+      <div class="board" id="board"></div>
+
+      <details class="history" id="historyBox">
+        <summary>Rundenverlauf</summary>
+        <div id="historyList"></div>
+      </details>
+
+      <div class="btn-row">
+        <button class="btn btn-mint" id="btnNewRound">Runde eintragen ✏️</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger" id="btnUndo" disabled>Letzte Runde rückgängig</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Tipp: Über „Teilen → Zum Home-Bildschirm“ (iOS) bzw. „⋮ → Zum Startbildschirm hinzufügen“ (Android)<br>
+    installierst du die App mit eigenem Icon auf deinem Gerät.
+  </footer>
+</div>
+
+<!-- ============ RUNDENEINGABE (Bottom Sheet) ============ -->
+<div class="sheet-wrap" id="sheetRound" role="dialog" aria-modal="true" aria-label="Runde eintragen">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h3 id="sheetTitle">Runde 1</h3>
+    <p class="sheet-hint">Trage für jeden Spieler die <b style="color:var(--mango)">Summe seiner Handkarten</b> ein.
+    Tippe auf <b style="color:var(--mango)">CABO</b> bei dem Spieler, der „Cabo!“ gerufen hat. Die App rechnet Bonus und Strafe automatisch.</p>
+    <div id="entryList"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-close>Abbrechen</button>
+      <button class="btn btn-primary" id="btnSaveRound">Runde speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REGELN (Sheet) ============ -->
+<div class="sheet-wrap" id="sheetRules" role="dialog" aria-modal="true" aria-label="Spielregeln">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <div class="grip"></div>
+    <h3>Anleitung</h3>
+    <div class="rules">
+      <h4>🎯 Ziel des Spiels</h4>
+      <p>Sammle so <b>wenige Punkte</b> wie möglich. Wer das Punktelimit (Standard&nbsp;100) überschreitet, beendet das Spiel – es gewinnt, wer dann die wenigsten Punkte hat.</p>
+
+      <h4>🃏 Ablauf einer Runde (Kurzfassung)</h4>
+      <p>Jeder Spieler erhält 4 verdeckte Karten und darf zu Beginn zwei davon einmal ansehen. Reihum wird eine Karte vom Stapel gezogen und entweder gegen eine eigene Karte getauscht oder abgeworfen. Einige Karten haben Aktionen:</p>
+      <div class="card-list">
+        <div><span>7 / 8 – Spähen</span><span class="v">eigene Karte ansehen</span></div>
+        <div><span>9 / 10 – Spionieren</span><span class="v">fremde Karte ansehen</span></div>
+        <div><span>11 / 12 – Tauschen</span><span class="v">eigene ↔ fremde Karte</span></div>
+      </div>
+      <p>Glaubst du, die niedrigste Kartensumme zu haben, rufst du <b>„Cabo!“</b> – jeder andere ist noch genau einmal am Zug, dann werden alle Karten aufgedeckt und gezählt.</p>
+
+      <h4>🧮 Wertung (macht die App für dich)</h4>
+      <p>• Der <b>Cabo-Rufer</b> mit der niedrigsten Summe (Gleichstand zählt für ihn) bekommt <b>0 Punkte</b>, alle anderen ihre Kartensumme.<br>
+      • Ruft jemand Cabo und hat <b>nicht</b> die niedrigste Summe: Er bekommt seine Summe <b class="warn" style="color:var(--coral)">+10 Strafpunkte</b>, der tatsächlich Niedrigste bekommt 0.<br>
+      • <b>Kamikaze:</b> Hält ein Spieler genau 2× 12 und 2× 13, bekommt er 0 Punkte und alle anderen +50 (falls Regel aktiviert).<br>
+      • <b>Rettung:</b> Landet jemand auf exakt 100 Punkten, wird er auf 50 zurückgesetzt (falls Regel aktiviert).</p>
+
+      <h4>📱 So benutzt du die App</h4>
+      <p>1. Spieler eintragen, Optionen wählen, <b>„Spiel starten“</b>.<br>
+      2. Nach jeder Runde <b>„Runde eintragen“</b>: Kartensummen eingeben und den Cabo-Rufer markieren – die Vorschau zeigt sofort die Punkte.<br>
+      3. Der Stand aktualisiert sich automatisch, der Balken zeigt die Nähe zum Limit. Fehler? <b>„Letzte Runde rückgängig“</b>.<br>
+      4. Über ↺ oben rechts startest du jederzeit ein neues Spiel.</p>
+
+      <h4>💾 Hinweis</h4>
+      <p>Der Spielstand wird automatisch auf deinem Gerät gespeichert – du kannst die App also jederzeit schließen und später weiterspielen. Ein neues Spiel über ↺ löscht den gespeicherten Stand.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" data-close>Alles klar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SIEGER ============ -->
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-card">
+    <div class="trophy">🏆</div>
+    <h3 id="winnerName">–</h3>
+    <p id="winnerSub">gewinnt das Spiel!</p>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-ghost" id="btnShowFinal">Endstand ansehen</button>
+      <button class="btn btn-primary" id="btnNewGame">Neues Spiel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Zustand (nur im Speicher) ---------- */
+  const state = {
+    players: [],          // [{name}]
+    totals: [],           // laufende Summen
+    rounds: [],           // [{sums:[], caller, kami, points:[], rescued:[]}]
+    settings: { kamikaze:true, reset100:true, target:100 },
+    gameOver:false
+  };
+
+  const $ = id => document.getElementById(id);
+  const views = { setup: $("viewSetup"), game: $("viewGame") };
+
+  /* ---------- Persistenz (mit Fallback, falls Speicher blockiert ist) ---------- */
+  const KEY = "cabo-state-v1";
+  const mem = {};
+  const store = {
+    get(){ try{ return localStorage.getItem(KEY); }catch(e){ return mem[KEY] ?? null; } },
+    set(v){ try{ localStorage.setItem(KEY, v); }catch(e){ mem[KEY] = v; } },
+    del(){ try{ localStorage.removeItem(KEY); }catch(e){ delete mem[KEY]; } }
+  };
+  function saveState(){
+    store.set(JSON.stringify({
+      players: state.players, rounds: state.rounds,
+      settings: state.settings, gameOver: state.gameOver
+    }));
+  }
+  function loadState(){
+    try{
+      const raw = store.get();
+      if(!raw) return false;
+      const d = JSON.parse(raw);
+      if(!d.players || d.players.length < 2) return false;
+      state.players = d.players;
+      state.settings = Object.assign(state.settings, d.settings || {});
+      state.rounds = [];
+      state.totals = state.players.map(()=>0);
+      (d.rounds || []).forEach(r=> applyRound(r.sums, r.caller, r.kami, true));
+      state.gameOver = !!d.gameOver;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* ================= SETUP ================= */
+  const playerList = $("playerList");
+  let setupNames = ["",""];
+
+  function renderSetup(){
+    playerList.innerHTML = "";
+    setupNames.forEach((n,i)=>{
+      const row = document.createElement("div");
+      row.className = "player-input";
+      row.innerHTML =
+        '<div class="num">'+(i+1)+'</div>'+
+        '<input type="text" maxlength="16" placeholder="Spieler '+(i+1)+'" value="'+escapeHtml(n)+'" data-i="'+i+'" autocomplete="off">'+
+        (setupNames.length>2 ? '<button class="remove-p" data-del="'+i+'" aria-label="Spieler entfernen">×</button>' : '');
+      playerList.appendChild(row);
+    });
+  }
+  playerList.addEventListener("input", e=>{
+    if(e.target.matches("input[type=text]")) setupNames[+e.target.dataset.i] = e.target.value;
+  });
+  playerList.addEventListener("click", e=>{
+    const del = e.target.closest("[data-del]");
+    if(del){ setupNames.splice(+del.dataset.del,1); renderSetup(); }
+  });
+  $("btnAddPlayer").addEventListener("click", ()=>{
+    if(setupNames.length>=8) return;
+    setupNames.push(""); renderSetup();
+    const inputs = playerList.querySelectorAll("input"); inputs[inputs.length-1].focus();
+  });
+
+  $("btnStart").addEventListener("click", ()=>{
+    const names = setupNames.map((n,i)=> n.trim() || ("Spieler "+(i+1)));
+    if(names.length<2){ alert("Mindestens 2 Spieler nötig."); return; }
+    state.players = names.map(n=>({name:n}));
+    state.totals = names.map(()=>0);
+    state.rounds = [];
+    state.gameOver = false;
+    state.settings.kamikaze = $("optKamikaze").checked;
+    state.settings.reset100 = $("optReset100").checked;
+    state.settings.target = clampInt($("optTarget").value, 30, 500, 100);
+    views.setup.classList.add("hidden");
+    views.game.classList.remove("hidden");
+    $("btnReset").classList.remove("hidden");
+    renderGame();
+    saveState();
+  });
+
+  /* ================= SPIEL ================= */
+  function renderGame(){
+    $("roundBadge").textContent = "Runde " + (state.rounds.length + 1);
+    const board = $("board");
+    board.innerHTML = "";
+    const min = Math.min(...state.totals);
+    state.players.forEach((p,i)=>{
+      const t = state.totals[i];
+      const pct = Math.min(100, t/state.settings.target*100);
+      const nearLimit = t >= state.settings.target*0.8;
+      const card = document.createElement("div");
+      card.className = "score-card" + (t===min && state.rounds.length>0 ? " leader" : "");
+      card.innerHTML =
+        '<div class="name">'+escapeHtml(p.name)+'</div>'+
+        '<div class="total'+(nearLimit?' danger':'')+'">'+t+'</div>'+
+        '<div class="sub">'+(state.settings.target - t)+' bis zum Limit</div>'+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>';
+      board.appendChild(card);
+    });
+    renderHistory();
+    $("btnUndo").disabled = state.rounds.length===0;
+  }
+
+  function renderHistory(){
+    const list = $("historyList");
+    list.innerHTML = "";
+    state.rounds.slice().reverse().forEach((r,ri)=>{
+      const num = state.rounds.length - ri;
+      const div = document.createElement("div");
+      div.className = "hist-round";
+      let head = "Runde " + num;
+      if(r.kami!=null) head += " · 💥 Kamikaze: " + escapeHtml(state.players[r.kami].name);
+      else if(r.caller!=null) head += " · 📣 Cabo: " + escapeHtml(state.players[r.caller].name);
+      let rows = "";
+      state.players.forEach((p,i)=>{
+        let tag = "";
+        if(r.rescued.includes(i)) tag = ' <span class="tag">→ 50 gerettet</span>';
+        else if(r.caller===i && r.points[i]>r.sums[i]) tag = ' <span class="tag" style="color:var(--coral)">+10 Strafe</span>';
+        else if(r.points[i]===0 && r.kami==null) tag = ' <span class="tag">Beste Hand</span>';
+        rows += '<div class="row"><span>'+escapeHtml(p.name)+tag+'</span><span class="pts">+'+r.points[i]+'</span></div>';
+      });
+      div.innerHTML = '<div class="head">'+head+'</div>'+rows;
+      list.appendChild(div);
+    });
+  }
+
+  $("btnUndo").addEventListener("click", ()=>{
+    if(!state.rounds.length) return;
+    state.rounds.pop();
+    recalcTotals();
+    state.gameOver = false;
+    renderGame();
+    saveState();
+  });
+
+  function recalcTotals(){
+    state.totals = state.players.map(()=>0);
+    const savedRounds = state.rounds;
+    state.rounds = [];
+    savedRounds.forEach(r=> applyRound(r.sums, r.caller, r.kami, true));
+  }
+
+  /* ---------- Rundenlogik ---------- */
+  function computePoints(sums, caller, kami){
+    const n = sums.length;
+    const pts = new Array(n).fill(0);
+    if(kami!=null){
+      for(let i=0;i<n;i++) pts[i] = (i===kami) ? 0 : 50;
+      return pts;
+    }
+    const min = Math.min(...sums);
+    if(caller!=null){
+      if(sums[caller]===min){                       // Rufer gewinnt (Gleichstand zählt für ihn)
+        for(let i=0;i<n;i++) pts[i] = (i===caller) ? 0 : sums[i];
+      }else{                                        // Rufer verfehlt: +10, echter Niedrigster 0
+        for(let i=0;i<n;i++){
+          if(i===caller) pts[i] = sums[i]+10;
+          else pts[i] = (sums[i]===min) ? 0 : sums[i];
+        }
+      }
+    }else{                                          // Stapel leer: normal werten
+      for(let i=0;i<n;i++) pts[i] = (sums[i]===min) ? 0 : sums[i];
+    }
+    return pts;
+  }
+
+  function applyRound(sums, caller, kami, silent){
+    const pts = computePoints(sums, caller, kami);
+    const rescued = [];
+    pts.forEach((p,i)=>{
+      state.totals[i] += p;
+      if(state.settings.reset100 && state.totals[i]===100){
+        state.totals[i] = 50; rescued.push(i);
+      }
+    });
+    state.rounds.push({sums:sums.slice(), caller, kami, points:pts, rescued});
+    if(!silent) checkGameOver();
+  }
+
+  function checkGameOver(){
+    const over = state.totals.some(t=> t > state.settings.target);
+    if(!over) return;
+    state.gameOver = true;
+    const min = Math.min(...state.totals);
+    const winners = state.players.filter((p,i)=> state.totals[i]===min).map(p=>p.name);
+    $("winnerName").textContent = winners.join(" & ");
+    $("winnerSub").textContent = winners.length>1
+      ? "teilen sich den Sieg mit "+min+" Punkten!"
+      : "gewinnt mit nur "+min+" Punkten!";
+    $("winnerOverlay").classList.add("open");
+    confetti();
+  }
+
+  /* ================= RUNDENEINGABE ================= */
+  const sheetRound = $("sheetRound");
+  let entry = { sums:[], caller:null, kami:null };
+
+  $("btnNewRound").addEventListener("click", ()=>{
+    entry = { sums: state.players.map(()=>""), caller:null, kami:null };
+    $("sheetTitle").textContent = "Runde " + (state.rounds.length+1);
+    renderEntry();
+    sheetRound.classList.add("open");
+  });
+
+  function renderEntry(){
+    const list = $("entryList");
+    list.innerHTML = "";
+    state.players.forEach((p,i)=>{
+      const row = document.createElement("div");
+      row.className = "entry-row";
+      const isKami = entry.kami===i;
+      row.innerHTML =
+        '<div class="top">'+
+          '<div class="pname">'+escapeHtml(p.name)+'</div>'+
+          '<input type="number" inputmode="numeric" min="0" max="120" placeholder="0" '+
+            'value="'+entry.sums[i]+'" data-sum="'+i+'" '+(isKami?'disabled':'')+'>'+
+        '</div>'+
+        '<div class="chips">'+
+          '<button class="chip cabo'+(entry.caller===i?' on':'')+'" data-cabo="'+i+'">📣 CABO</button>'+
+          (state.settings.kamikaze
+            ? '<button class="chip kami'+(isKami?' on':'')+'" data-kami="'+i+'">💥 KAMIKAZE</button>' : '')+
+        '</div>'+
+        '<div class="preview" data-prev="'+i+'"></div>';
+      list.appendChild(row);
+    });
+    updatePreview();
+  }
+
+  $("entryList").addEventListener("input", e=>{
+    if(e.target.matches("[data-sum]")){
+      entry.sums[+e.target.dataset.sum] = e.target.value;
+      updatePreview();
+    }
+  });
+  $("entryList").addEventListener("click", e=>{
+    const cabo = e.target.closest("[data-cabo]");
+    const kami = e.target.closest("[data-kami]");
+    if(cabo){
+      const i = +cabo.dataset.cabo;
+      entry.caller = (entry.caller===i) ? null : i;
+      if(entry.kami===i) entry.kami = null;
+      renderEntry();
+    }else if(kami){
+      const i = +kami.dataset.kami;
+      entry.kami = (entry.kami===i) ? null : i;
+      if(entry.caller===i && entry.kami===i) entry.caller = null;
+      renderEntry();
+    }
+  });
+
+  function parsedSums(){
+    return entry.sums.map((v,i)=>{
+      if(entry.kami===i) return 50;                 // Wert egal, Kamikaze überschreibt
+      const n = parseInt(v,10);
+      return isNaN(n) ? null : Math.max(0, Math.min(120, n));
+    });
+  }
+
+  function updatePreview(){
+    const sums = parsedSums();
+    const complete = sums.every(s=> s!==null);
+    state.players.forEach((p,i)=>{
+      const el = document.querySelector('[data-prev="'+i+'"]');
+      if(!el) return;
+      if(entry.kami!=null){
+        el.innerHTML = (i===entry.kami) ? "💥 0 Punkte – Kamikaze!" : '<span class="warn">+50 Punkte (Kamikaze)</span>';
+        return;
+      }
+      if(!complete){ el.textContent = ""; return; }
+      const pts = computePoints(sums, entry.caller, null);
+      if(pts[i]===0) el.textContent = "✓ 0 Punkte – beste Hand";
+      else if(entry.caller===i && pts[i]>sums[i]) el.innerHTML = '<span class="warn">✗ Cabo verfehlt: +'+pts[i]+' Punkte (inkl. +10 Strafe)</span>';
+      else el.textContent = "+"+pts[i]+" Punkte";
+    });
+  }
+
+  $("btnSaveRound").addEventListener("click", ()=>{
+    const sums = parsedSums();
+    if(entry.kami==null && sums.some(s=> s===null)){
+      alert("Bitte für jeden Spieler die Kartensumme eintragen.");
+      return;
+    }
+    const finalSums = sums.map(s=> s===null ? 0 : s);
+    applyRound(finalSums, entry.kami!=null ? null : entry.caller, entry.kami, false);
+    sheetRound.classList.remove("open");
+    renderGame();
+    saveState();
+  });
+
+  /* ================= Sheets / Overlays ================= */
+  document.querySelectorAll(".sheet-wrap").forEach(w=>{
+    w.addEventListener("click", e=>{
+      if(e.target.closest("[data-close]")) w.classList.remove("open");
+    });
+  });
+  $("btnRules").addEventListener("click", ()=> $("sheetRules").classList.add("open"));
+
+  $("btnReset").addEventListener("click", ()=>{
+    if(confirm("Neues Spiel starten? Der aktuelle Stand geht verloren.")) toSetup();
+  });
+  $("btnNewGame").addEventListener("click", toSetup);
+  $("btnShowFinal").addEventListener("click", ()=> $("winnerOverlay").classList.remove("open"));
+
+  function toSetup(){
+    store.del();
+    $("winnerOverlay").classList.remove("open");
+    views.game.classList.add("hidden");
+    views.setup.classList.remove("hidden");
+    $("btnReset").classList.add("hidden");
+    setupNames = state.players.length ? state.players.map(p=>p.name) : ["",""];
+    renderSetup();
+  }
+
+  /* ================= Konfetti ================= */
+  function confetti(){
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#FFB84D","#FF6B5E","#35D0A0","#F5EFDF"];
+    for(let i=0;i<70;i++){
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random()*100+"vw";
+      c.style.background = colors[i%colors.length];
+      c.style.animationDuration = (2.2+Math.random()*2)+"s";
+      c.style.animationDelay = (Math.random()*0.8)+"s";
+      c.style.transform = "rotate("+(Math.random()*360)+"deg)";
+      document.body.appendChild(c);
+      setTimeout(()=> c.remove(), 5500);
+    }
+  }
+
+  /* ================= Helfer ================= */
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  }
+  function clampInt(v,min,max,def){
+    const n = parseInt(v,10);
+    return isNaN(n) ? def : Math.max(min, Math.min(max, n));
+  }
+
+  /* ================= Start ================= */
+  renderSetup();
+  if(loadState()){
+    views.setup.classList.add("hidden");
+    views.game.classList.remove("hidden");
+    $("btnReset").classList.remove("hidden");
+    renderGame();
+  }
+
+  /* ================= Service Worker (Offline-Modus) ================= */
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
