@@ -9,7 +9,7 @@ und Tablet, mit automatischer Wertung, Kamikaze-Regel, Rundenverlauf und Offline
 
 - **2–8 Spieler** mit eigenen Namen
 - **Automatische Wertung**: Kartensummen eintragen, Cabo-Rufer antippen – fertig.
-  Die App verrechnet 0 Punkte für die beste Hand, **+10 Strafe** bei verfehltem Cabo,
+  Die App verrechnet 0 Punkte für die beste Hand, **+5 Strafe** bei verfehltem Cabo (in den Optionen einstellbar),
   die **Kamikaze-Regel** (2× 12 + 2× 13 → 0 Punkte, alle anderen +50) und die
   **Rettung bei genau 100** (Rücksetzung auf 50)
 - **Live-Vorschau** der Punkte schon bei der Eingabe

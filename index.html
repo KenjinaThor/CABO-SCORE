@@ -235,6 +235,13 @@
       </div>
       <div class="setting">
         <div>
+          <div class="label">Cabo-Strafpunkte</div>
+          <div class="hint">Zusatzpunkte, wenn der Cabo-Rufer nicht die niedrigste Summe hat. Standard: 5.</div>
+        </div>
+        <input type="number" id="optPenalty" value="5" min="0" max="50" step="1" style="width:92px;text-align:center;font-weight:800">
+      </div>
+      <div class="setting">
+        <div>
           <div class="label">Punktelimit</div>
           <div class="hint">Überschreitet jemand dieses Limit, endet das Spiel. Standard: 100.</div>
         </div>
@@ -313,7 +320,7 @@
 
       <h4>🧮 Wertung (macht die App für dich)</h4>
       <p>• Der <b>Cabo-Rufer</b> mit der niedrigsten Summe (Gleichstand zählt für ihn) bekommt <b>0 Punkte</b>, alle anderen ihre Kartensumme.<br>
-      • Ruft jemand Cabo und hat <b>nicht</b> die niedrigste Summe: Er bekommt seine Summe <b class="warn" style="color:var(--coral)">+10 Strafpunkte</b>, der tatsächlich Niedrigste bekommt 0.<br>
+      • Ruft jemand Cabo und hat <b>nicht</b> die niedrigste Summe: Er bekommt seine Summe <b class="warn" style="color:var(--coral)">+5 Strafpunkte</b> (in den Optionen einstellbar), der tatsächlich Niedrigste bekommt 0.<br>
       • <b>Kamikaze:</b> Hält ein Spieler genau 2× 12 und 2× 13, bekommt er 0 Punkte und alle anderen +50 (falls Regel aktiviert).<br>
       • <b>Rettung:</b> Landet jemand auf exakt 100 Punkten, wird er auf 50 zurückgesetzt (falls Regel aktiviert).</p>
 
@@ -354,7 +361,7 @@
     players: [],          // [{name}]
     totals: [],           // laufende Summen
     rounds: [],           // [{sums:[], caller, kami, points:[], rescued:[]}]
-    settings: { kamikaze:true, reset100:true, target:100 },
+    settings: { kamikaze:true, reset100:true, target:100, penalty:5 },
     gameOver:false
   };
 
@@ -430,6 +437,7 @@
     state.settings.kamikaze = $("optKamikaze").checked;
     state.settings.reset100 = $("optReset100").checked;
     state.settings.target = clampInt($("optTarget").value, 30, 500, 100);
+    state.settings.penalty = clampInt($("optPenalty").value, 0, 50, 5);
     views.setup.classList.add("hidden");
     views.game.classList.remove("hidden");
     $("btnReset").classList.remove("hidden");
@@ -474,7 +482,7 @@
       state.players.forEach((p,i)=>{
         let tag = "";
         if(r.rescued.includes(i)) tag = ' <span class="tag">→ 50 gerettet</span>';
-        else if(r.caller===i && r.points[i]>r.sums[i]) tag = ' <span class="tag" style="color:var(--coral)">+10 Strafe</span>';
+        else if(r.caller===i && r.points[i]>r.sums[i]) tag = ' <span class="tag" style="color:var(--coral)">+'+(r.points[i]-r.sums[i])+' Strafe</span>';
         else if(r.points[i]===0 && r.kami==null) tag = ' <span class="tag">Beste Hand</span>';
         rows += '<div class="row"><span>'+escapeHtml(p.name)+tag+'</span><span class="pts">+'+r.points[i]+'</span></div>';
       });
@@ -513,7 +521,7 @@
         for(let i=0;i<n;i++) pts[i] = (i===caller) ? 0 : sums[i];
       }else{                                        // Rufer verfehlt: +10, echter Niedrigster 0
         for(let i=0;i<n;i++){
-          if(i===caller) pts[i] = sums[i]+10;
+          if(i===caller) pts[i] = sums[i] + state.settings.penalty;
           else pts[i] = (sums[i]===min) ? 0 : sums[i];
         }
       }
@@ -628,7 +636,7 @@
       if(!complete){ el.textContent = ""; return; }
       const pts = computePoints(sums, entry.caller, null);
       if(pts[i]===0) el.textContent = "✓ 0 Punkte – beste Hand";
-      else if(entry.caller===i && pts[i]>sums[i]) el.innerHTML = '<span class="warn">✗ Cabo verfehlt: +'+pts[i]+' Punkte (inkl. +10 Strafe)</span>';
+      else if(entry.caller===i && pts[i]>sums[i]) el.innerHTML = '<span class="warn">✗ Cabo verfehlt: +'+pts[i]+' Punkte (inkl. +'+state.settings.penalty+' Strafe)</span>';
       else el.textContent = "+"+pts[i]+" Punkte";
     });
   }

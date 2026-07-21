@@ -1,7 +1,7 @@
 /* CABO Punktezähler – Service Worker
    Cacht die App-Shell, damit die App auch offline funktioniert. */
 
-const CACHE = "cabo-v1";
+const CACHE = "cabo-v2";
 const SHELL = [
   "./",
   "./index.html",
